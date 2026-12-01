@@ -34,3 +34,7 @@ npm run build
 ```
 
 The production build is written to `dist/`.
+
+## Author
+
+Built by [Pragnesh Prajapati](https://www.pragneshprajapati.com/), a backend engineer building production voice agents and chatbots.
