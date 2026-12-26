@@ -6,6 +6,7 @@ import Box from '@mui/material/Box';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import TextField from '@mui/material/TextField';
+import MenuItem from '@mui/material/MenuItem';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 import Alert from '@mui/material/Alert';
@@ -21,6 +22,9 @@ import LocalHospitalIcon from '@mui/icons-material/LocalHospital';
 import Grid from '@mui/material/Grid';
 import { toast } from 'react-toastify';
 import { registerPatient, clearError } from '../features/authSlice';
+
+// The values the backend accepts.
+const GENDER_OPTIONS = ['Male', 'Female', 'Other'];
 
 const Register = () => {
   const dispatch = useDispatch();
@@ -153,7 +157,11 @@ const Register = () => {
               </Grid>
               <Grid size={{ xs: 12, sm: 4 }}>
                 <motion.div variants={inputVariants} custom={5}>
-                  <TextField fullWidth label="Gender" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })} />
+                  <TextField select fullWidth label="Gender" value={form.gender} onChange={(e) => setForm({ ...form, gender: e.target.value })}>
+                    {GENDER_OPTIONS.map((option) => (
+                      <MenuItem key={option} value={option}>{option}</MenuItem>
+                    ))}
+                  </TextField>
                 </motion.div>
               </Grid>
               <Grid size={{ xs: 12, sm: 4 }}>
