@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { sentAccessToken, sessionEnded } from './session';
 
 const AGENT_API_URL = import.meta.env.VITE_AGENT_API_URL || 'http://localhost:4000/api';
 
@@ -24,23 +25,31 @@ patientAgentApi.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+
+    // A late answer to a request from an earlier session says nothing about this one.
+    if (error.response?.status === 401 && sessionEnded('token', sentAccessToken(originalRequest))) {
+      return Promise.reject(error);
+    }
     const status = error.response?.status;
     const code = error.response?.data?.code;
 
     if (status === 401 && code === 'TOKEN_EXPIRED' && !originalRequest._retry) {
       originalRequest._retry = true;
+      const refreshToken = localStorage.getItem('refreshToken');
       try {
-        const refreshToken = localStorage.getItem('refreshToken');
         const { data } = await axios.post(
           `${import.meta.env.VITE_API_URL || 'http://localhost:5050/api'}/auth/refresh-token`,
           { refreshToken },
         );
+        // Signed out, or someone else signed in, while this was on its way.
+        if (sessionEnded('refreshToken', refreshToken)) return Promise.reject(error);
         localStorage.setItem('token', data.data.token);
         localStorage.setItem('refreshToken', data.data.refreshToken);
         originalRequest.headers.Authorization = `Bearer ${data.data.token}`;
         return patientAgentApi(originalRequest);
       } catch (err) {
-        clearSessionAndRedirect();
+        // A changed token means another refresh or session has taken over.
+        if (localStorage.getItem('refreshToken') === refreshToken) clearSessionAndRedirect();
         return Promise.reject(err);
       }
     }

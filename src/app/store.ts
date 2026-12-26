@@ -1,18 +1,25 @@
-import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import authReducer from '../features/authSlice';
 import uiReducer from '../features/uiSlice';
 import patientReducer from '../features/patientAppointmentSlice';
 import patientChatReducer from '../features/patientChatSlice';
+import { createStaleReplyFilter, withSessionReset } from './sessionReset';
 
-const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    ui: uiReducer,
-    patient: patientReducer,
-    patientChat: patientChatReducer,
-  },
-  middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false }),
+const rootReducer = withSessionReset(combineReducers({
+  auth: authReducer,
+  ui: uiReducer,
+  patient: patientReducer,
+  patientChat: patientChatReducer,
+}));
+
+export const makeStore = (preloadedState?: object) => configureStore({
+  reducer: rootReducer,
+  preloadedState: preloadedState as never,
+  middleware: (getDefaultMiddleware) => getDefaultMiddleware({ serializableCheck: false })
+    .concat(createStaleReplyFilter()),
 });
+
+const store = makeStore();
 
 export default store;
 

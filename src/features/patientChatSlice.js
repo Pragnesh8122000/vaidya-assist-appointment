@@ -36,11 +36,15 @@ export const sendPatientChatMessage = createAsyncThunk(
 
       const reply = await sendPatientMessage(message, history, conversationState);
 
+      // The patient may have logged out while the reply was on its way.
+      const sameSession = getState().auth?.user?._id === state.auth?.user?._id;
+
       // UX-12: refresh the appointments list when the agent successfully
       // mutated it (book / reschedule / cancel). The reply carries the tool
       // name on both success and failure, so we also require the reply text
       // not to look like an apology before refetching.
       if (
+        sameSession &&
         reply.toolCalled &&
         typeof reply.toolName === 'string' &&
         APPOINTMENT_MUTATION_TOOLS.includes(reply.toolName) &&
